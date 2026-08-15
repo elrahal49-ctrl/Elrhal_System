@@ -1,0 +1,20 @@
+{
+  "name": "elrhal-backend",
+  "version": "1.0.0",
+  "description": "باك إند نظام الرحال لإدارة معرض ومخزن الموتوسيكلات - Node.js + Express + SQLite",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "helmet": "^7.1.0"
+  }
+}

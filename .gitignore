@@ -1,0 +1,6 @@
+node_modules/
+backend/db/alrahal.sqlite
+backend/db/alrahal.sqlite-shm
+backend/db/alrahal.sqlite-wal
+backend/.env
+*.log

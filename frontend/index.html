@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الرحال · نظام إدارة معرض ومخزن الموتوسيكلات</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-gray-50 dark:bg-slate-900 text-gray-800 dark:text-gray-200">
+
+<!-- ===== LOADING SPLASH ===== -->
+<div id="splash" class="fixed inset-0 z-[100] bg-gradient-to-br from-indigo-700 to-indigo-900 flex flex-col items-center justify-center text-white gap-4">
+  <i class="fas fa-motorcycle text-6xl animate-bounce"></i>
+  <p class="text-lg font-bold">جاري تحميل نظام الرحال...</p>
+</div>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div id="loginScreen" class="hidden min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-100 via-white to-indigo-200 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 p-4">
+  <div class="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-2xl w-full max-w-md border border-gray-200 dark:border-slate-700">
+    <div class="text-center mb-6">
+      <div class="w-16 h-16 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto mb-3 shadow-lg shadow-indigo-600/30">
+        <i class="fas fa-motorcycle text-2xl"></i>
+      </div>
+      <h1 class="text-3xl font-bold text-gray-800 dark:text-white">الرحال</h1>
+      <p class="text-gray-500 dark:text-gray-400 text-sm">نظام إدارة معرض ومخزن الموتوسيكلات</p>
+    </div>
+    <form id="loginForm" class="space-y-4">
+      <div>
+        <label class="field-label">اسم المستخدم</label>
+        <input id="loginUser" type="text" class="inp" value="admin" required autocomplete="username">
+      </div>
+      <div>
+        <label class="field-label">كلمة المرور</label>
+        <input id="loginPass" type="password" class="inp" value="00" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary w-full py-3">دخول <i class="fas fa-arrow-left-long mr-1"></i></button>
+      <p id="loginError" class="text-red-500 text-sm text-center hidden">اسم المستخدم أو كلمة المرور غير صحيحة</p>
+    </form>
+    <p class="text-xs text-center text-gray-400 mt-5">المستخدم الافتراضي: admin / 00</p>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="appMain" class="hidden min-h-screen flex">
+  <aside id="sidebar" class="sidebar fixed md:sticky top-0 right-0 w-72 bg-white dark:bg-slate-800 border-l border-gray-200 dark:border-slate-700 shadow-lg h-screen overflow-y-auto flex-shrink-0 z-40">
+    <div class="p-4 border-b border-gray-200 dark:border-slate-700 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center"><i class="fas fa-motorcycle"></i></div>
+      <div>
+        <div class="font-bold text-gray-800 dark:text-white leading-none">الرحال</div>
+        <div class="text-xs text-gray-400">إدارة المعرض والمخزن</div>
+      </div>
+      <button id="closeSidebarBtn" class="md:hidden mr-auto text-gray-400"><i class="fas fa-times"></i></button>
+    </div>
+    <nav id="sidebarNav" class="p-2 space-y-1 text-sm"></nav>
+    <div class="p-3 border-t border-gray-200 dark:border-slate-700 mt-2">
+      <button id="logoutBtn" class="w-full text-right text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 p-2 rounded-lg flex items-center gap-2"><i class="fas fa-sign-out-alt w-4"></i> تسجيل خروج</button>
+    </div>
+  </aside>
+  <div id="sidebarOverlay" class="hidden fixed inset-0 bg-black/40 z-30 md:hidden"></div>
+
+  <main class="flex-1 p-4 md:p-6 overflow-y-auto h-screen min-w-0">
+    <div class="flex justify-between items-center mb-6 gap-3 flex-wrap">
+      <div class="flex items-center gap-3">
+        <button id="openSidebarBtn" class="md:hidden text-gray-500 dark:text-gray-300"><i class="fas fa-bars text-xl"></i></button>
+        <h2 id="pageTitle" class="text-xl md:text-2xl font-bold">لوحة التحكم</h2>
+      </div>
+      <div class="flex items-center gap-2 md:gap-3">
+        <div class="relative hidden sm:block">
+          <input id="globalSearch" type="text" placeholder="بحث برقم الماتور..." class="inp py-2 pr-9 w-52 md:w-64">
+          <i class="fas fa-search absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+          <div id="globalSearchResults" class="hidden absolute mt-1 w-full bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg shadow-xl z-50 max-h-72 overflow-y-auto"></div>
+        </div>
+        <button id="themeToggle" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-slate-700"><i class="fas fa-moon dark:hidden"></i><i class="fas fa-sun hidden dark:inline text-yellow-400"></i></button>
+        <div class="flex items-center gap-2 bg-gray-100 dark:bg-slate-700 rounded-full pl-3 pr-1 py-1">
+          <span class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-bold" id="userAvatar">A</span>
+          <span class="text-sm font-medium" id="userDisplay">admin</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="sectionDashboard" class="section active"></div>
+    <div id="sectionSettings" class="section"></div>
+    <div id="sectionWarehouse" class="section"></div>
+    <div id="sectionShowroom" class="section"></div>
+    <div id="sectionSuppliers" class="section"></div>
+    <div id="sectionTreasury" class="section"></div>
+    <div id="sectionExpenses" class="section"></div>
+    <div id="sectionCustomers" class="section"></div>
+    <div id="sectionDealers" class="section"></div>
+    <div id="sectionUsedBuy" class="section"></div>
+    <div id="sectionUsedSell" class="section"></div>
+    <div id="sectionSwap" class="section"></div>
+    <div id="sectionShortages" class="section"></div>
+    <div id="sectionMissingContracts" class="section"></div>
+    <div id="sectionReceivedContracts" class="section"></div>
+    <div id="sectionDaily" class="section"></div>
+    <div id="sectionUsers" class="section"></div>
+    <div id="sectionReports" class="section"></div>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastContainer" class="fixed bottom-4 left-4 z-[80] space-y-2"></div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
